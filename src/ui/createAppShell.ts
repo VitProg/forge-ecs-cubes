@@ -1,0 +1,81 @@
+export interface AppShell {
+  viewport: HTMLElement;
+  backendLabel: HTMLElement;
+  stateLabel: HTMLButtonElement;
+  toggleButton: HTMLButtonElement;
+  resetButton: HTMLButtonElement;
+}
+
+export function createAppShell(root: HTMLElement): AppShell {
+  root.innerHTML = `
+    <div class="app-frame">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="ForgeECS home">
+          <img class="brand-logo" src="./brand/logo.svg" alt="" />
+          <span class="brand-name">Forge<span>ECS</span></span>
+        </a>
+        <div class="topbar-meta"><span class="eyebrow">WEBGPU · WEBGL2</span><span class="topbar-rule"></span><span class="meta-copy">CPU simulation / GPU render</span></div>
+      </header>
+      <main class="main-layout">
+        <section class="intro">
+          <div class="intro-copy">
+            <div class="eyebrow accent"><span class="live-dot"></span> PERFORMANCE PLAYGROUND</div>
+            <h1>Lots of <em>Cubes</em></h1>
+            <p>A compact look at ForgeECS updating a field of objects on the CPU, then sending the transforms to a 3D renderer in one batch.</p>
+          </div>
+          <div class="intro-note"><span class="note-index">01 / 01</span><span>Drag to orbit<br />Scroll to zoom</span></div>
+        </section>
+        <section class="demo-grid" aria-label="3D cube demo">
+          <div class="viewport-card">
+            <div class="viewport-topline"><span><b class="status-pip"></b> LIVE SCENE</span><span id="backend-label">Starting renderer…</span></div>
+            <div class="viewport" id="viewport" aria-label="Interactive 3D cube scene"></div>
+            <div class="viewport-overlay"><span class="scene-tag">FORGE / 3D</span><span class="scene-count"><strong id="cube-count">1,000</strong><small>OBJECTS</small></span></div>
+            <div class="viewport-footer"><span>DRAG TO ORBIT</span><span class="crosshair">＋</span><span>SCROLL TO ZOOM</span></div>
+          </div>
+          <aside class="control-panel">
+            <div class="panel-heading"><div><span class="eyebrow">SCENE CONTROL</span><h2>Simulation</h2></div><span class="panel-number">A</span></div>
+            <div class="control-block">
+              <div class="control-label"><span>Cube count</span><span class="control-value" id="count-value">1,000</span></div>
+              <div class="count-options"><button class="count-option active" data-count="1000" type="button">1,000</button><button class="count-option" data-count="10000" type="button">10,000</button></div>
+              <input class="range-input" id="count-input" type="range" min="1000" max="10000" step="1000" value="1000" aria-label="Cube count" />
+              <div class="range-ends"><span>1,000</span><span>10,000</span></div>
+            </div>
+            <div class="control-block speed-block">
+              <div class="control-label"><label for="speed-input">Rotation speed</label><span class="control-value" id="speed-value">1.0×</span></div>
+              <input class="range-input" id="speed-input" type="range" min="0" max="3" step="0.1" value="1" aria-label="Rotation speed" />
+              <div class="range-ends"><span>Still</span><span>Fast</span></div>
+            </div>
+            <div class="button-row"><button class="button-primary" id="toggle-button" type="button" aria-pressed="false"><span class="button-icon">Ⅱ</span> Pause</button><button class="button-secondary" id="reset-button" type="button">Reset</button></div>
+            <div class="divider"></div>
+            <div class="panel-heading metrics-heading"><div><span class="eyebrow">THIS FRAME</span><h2>Timings</h2></div><span class="metric-live"><i></i> SAMPLE</span></div>
+            <div class="metric-list">
+              <div class="metric-row"><span>Frame rate</span><strong id="fps-value">— <small>FPS</small></strong></div>
+              <div class="metric-row"><span>Simulation <small>CPU</small></span><strong id="ecs-value">— <small>ms</small></strong></div>
+              <div class="metric-row"><span>Transform upload <small>CPU</small></span><strong id="upload-value">— <small>ms</small></strong></div>
+              <div class="metric-row"><span>Render call <small>CPU</small></span><strong id="render-value">— <small>ms</small></strong></div>
+            </div>
+            <p class="panel-footnote">CPU timings use browser performance clocks. GPU execution time is not measured.</p>
+          </aside>
+        </section>
+      </main>
+      <footer class="site-footer"><span>FORGE<span class="footer-accent">ECS</span> / ENGINE EXAMPLE</span><span>ALL MOTION SIMULATED ON CPU</span></footer>
+    </div>
+  `;
+
+  const query = <T extends HTMLElement>(selector: string): T => {
+    const element = root.querySelector<T>(selector);
+    if (!element) {
+      throw new Error(`Missing app shell element: ${selector}`);
+    }
+
+    return element;
+  };
+
+  return {
+    viewport: query<HTMLElement>('#viewport'),
+    backendLabel: query<HTMLElement>('#backend-label'),
+    stateLabel: query<HTMLButtonElement>('#toggle-button'),
+    toggleButton: query<HTMLButtonElement>('#toggle-button'),
+    resetButton: query<HTMLButtonElement>('#reset-button'),
+  };
+}

@@ -1,0 +1,40 @@
+# Lots of Cubes
+
+A small ForgeECS example that updates cube transforms on the CPU and sends them to PixiJS 3D in a `BatchedMesh3D` batch. It was inspired by the fennecs Lots of Cubes example and is implemented independently.
+
+## Run locally
+
+```sh
+corepack pnpm install --frozen-lockfile
+corepack pnpm dev
+```
+
+Open the local address printed by Vite. Drag the scene to orbit and use the controls to pause, reset, change rotation speed, and switch between 1,000 and 10,000 cubes.
+
+## Timings
+
+- **Frame rate** is the rolling requestAnimationFrame rate observed by the browser.
+- **Simulation CPU** is the duration reported by the ForgeECS query step, including the packed render snapshot writes.
+- **Transform upload CPU** is the time to convert the packed position/Euler data into the batch matrix buffer and mark it for upload.
+- **Render call CPU** measures the synchronous `app.render()` call, including CPU-side renderer submission. It does not measure GPU execution time.
+
+## Rendering
+
+PixiJS 3D is an open-beta dependency. The app requests WebGPU and relies on PixiJS's WebGL2 fallback when WebGPU is unavailable. The live backend label reports which renderer actually started. A fixed 10,000-slot batch avoids replacing GPU batch buffers when the visible cube count changes.
+
+## Dependencies
+
+The ForgeECS core is installed from its published npm package. PixiJS 3D and PixiJS versions are pinned in `package.json` and `pnpm-lock.yaml`. `pnpm-workspace.yaml` retains pnpm's 24-hour minimum release age and narrowly exempts the exact freshly verified npm versions used by this demo.
+
+## Checks
+
+```sh
+corepack pnpm typecheck
+corepack pnpm test
+corepack pnpm lint
+corepack pnpm build
+```
+
+## License
+
+This demo is MIT licensed. Its brand mark is copied from the MIT-licensed ForgeECS project.

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+.profiles/
+.idea/
+*.log
+.DS_Store
