@@ -2,6 +2,12 @@
 
 A small ForgeECS example that updates cube transforms on the CPU and sends them to PixiJS 3D in a `BatchedMesh3D` batch. It was inspired by the fennecs Lots of Cubes example and is implemented independently.
 
+## Live demo
+
+- Primary demo: <https://forge-ecs.vikbite.eu/demos/cubes/>
+- GitHub Pages mirror: <https://vitprog.github.io/forge-ecs-cubes/>
+- Source repository: <https://github.com/VitProg/forge-ecs-cubes>
+
 ## Run locally
 
 ```sh
@@ -34,6 +40,17 @@ corepack pnpm test
 corepack pnpm lint
 corepack pnpm build
 ```
+
+## VPS container
+
+The standalone static image serves the Vite build on port `8080`. It is designed to join the existing external Docker network named `web` under the alias `forge-ecs-cubes`. The reverse-proxy route is managed separately and is not included here.
+
+```sh
+docker build -t forge-ecs-cubes:latest .
+docker run -d --name forge-ecs-cubes --restart unless-stopped --network web --network-alias forge-ecs-cubes forge-ecs-cubes:latest
+```
+
+The Vite build uses relative asset URLs so it works both on the GitHub Pages project path and behind the `/demos/cubes/` prefix.
 
 ## License
 
