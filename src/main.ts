@@ -36,22 +36,21 @@ const attachDevtoolsToWorld = async (world: World): Promise<void> => {
   }
 };
 
-const stopObservingWorld =
-  import.meta.env.DEV && !import.meta.env.SSR
-    ? simulation.observeWorldLifecycle({
-        beforeDispose(world) {
-          if (activeDevtoolsWorld === world) {
-            activeDevtoolsWorld = undefined;
-            devtoolsConnection?.dispose();
-            devtoolsConnection = undefined;
-          }
-        },
-        ready(world) {
-          activeDevtoolsWorld = world;
-          void attachDevtoolsToWorld(world);
-        },
-      })
-    : undefined;
+const stopObservingWorld = !import.meta.env.SSR
+  ? simulation.observeWorldLifecycle({
+      beforeDispose(world) {
+        if (activeDevtoolsWorld === world) {
+          activeDevtoolsWorld = undefined;
+          devtoolsConnection?.dispose();
+          devtoolsConnection = undefined;
+        }
+      },
+      ready(world) {
+        activeDevtoolsWorld = world;
+        void attachDevtoolsToWorld(world);
+      },
+    })
+  : undefined;
 const renderer = new PixiCubeRenderer();
 const fpsLabel = root.querySelector<HTMLElement>('#fps-value');
 const ecsLabel = root.querySelector<HTMLElement>('#ecs-value');
