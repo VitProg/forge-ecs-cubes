@@ -48,6 +48,20 @@ button {
   width: min(1440px, calc(100% - 72px));
   margin: 0 auto;
 }
+.app-frame--embedded {
+  width: min(1440px, calc(100% - 24px));
+}
+.app-frame--embedded .topbar,
+.app-frame--embedded .intro,
+.app-frame--embedded .site-footer {
+  display: none;
+}
+.app-frame--embedded .main-layout {
+  padding: 12px 0;
+}
+.app-frame--embedded .viewport-card {
+  min-height: min(64vh, 620px);
+}
 .topbar {
   height: 76px;
   display: flex;

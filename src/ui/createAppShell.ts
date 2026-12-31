@@ -6,9 +6,13 @@ export interface AppShell {
   resetButton: HTMLButtonElement;
 }
 
-export function createAppShell(root: HTMLElement): AppShell {
+export interface AppShellOptions {
+  readonly embedded?: boolean;
+}
+
+export function createAppShell(root: HTMLElement, options: AppShellOptions = {}): AppShell {
   root.innerHTML = `
-    <div class="app-frame">
+    <div class="app-frame${options.embedded ? ' app-frame--embedded' : ''}">
       <header class="topbar">
         <a class="brand" href="#" aria-label="ForgeECS home">
           <img class="brand-logo" src="./brand/logo.svg" alt="" />

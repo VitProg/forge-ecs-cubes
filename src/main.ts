@@ -14,7 +14,8 @@ if (!root) {
   throw new Error('The app root element is missing.');
 }
 
-const shell = createAppShell(root);
+const embedded = new URLSearchParams(window.location.search).get('embed') === '1';
+const shell = createAppShell(root, { embedded });
 const simulation = new CubeSimulation(DEFAULT_COUNT, DEFAULT_SEED);
 const renderer = new PixiCubeRenderer();
 const fpsLabel = root.querySelector<HTMLElement>('#fps-value');
