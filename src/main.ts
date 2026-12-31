@@ -1,10 +1,11 @@
 import './styles/app.css';
 import '@pixi/3d';
+import type { World } from '@forge-ecs/core';
+import type { DevtoolsConnection } from '@forge-ecs/devtools';
 
 import { createAppShell } from './ui/createAppShell';
 import { PixiCubeRenderer } from './render/PixiCubeRenderer';
-import { CubePosition, CubeRotation, CubeSimulation } from './simulation/cube-simulation';
-import { attachDevtools } from '@forge-ecs/devtools';
+import { CubeSimulation } from './simulation/cube-simulation';
 
 const DEFAULT_COUNT = 1000;
 const DEFAULT_SEED = 23;
@@ -18,30 +19,39 @@ if (!root) {
 const embedded = new URLSearchParams(window.location.search).get('embed') === '1';
 const shell = createAppShell(root, { embedded });
 const simulation = new CubeSimulation(DEFAULT_COUNT, DEFAULT_SEED);
-const devtools = typeof window === 'undefined' ? undefined : attachDevtools({ enabled: true });
-let attachedWorld: { worldId: string; dispose(): void } | undefined;
-const stopObservingWorld = devtools
-  ? simulation.observeWorldLifecycle({
-      beforeDispose(world) {
-        const registration = attachedWorld;
-        if (registration && devtools.worldId(world) === registration.worldId) {
-          registration.dispose();
-          attachedWorld = undefined;
-        }
-      },
-      ready(world) {
-        attachedWorld = devtools.addWorld({
-          world,
-          label: 'Cubes',
-          descriptors: [
-            { id: 'position', label: 'Position', definition: CubePosition },
-            { id: 'rotation', label: 'Rotation', definition: CubeRotation },
-          ],
-          observeCore: true,
-        });
-      },
-    })
-  : undefined;
+let isTornDown = false;
+let activeDevtoolsWorld: World | undefined;
+let devtoolsConnection: DevtoolsConnection | undefined;
+
+const attachDevtoolsToWorld = async (world: World): Promise<void> => {
+  try {
+    const { attachDevtools } = await import('@forge-ecs/devtools');
+    if (isTornDown || activeDevtoolsWorld !== world || simulation.actualWorld !== world) return;
+    devtoolsConnection = attachDevtools(world, {
+      label: 'Cubes',
+      observeCore: true,
+    });
+  } catch (error) {
+    console.error('Could not attach ForgeECS DevTools to the Cubes world.', error);
+  }
+};
+
+const stopObservingWorld =
+  import.meta.env.DEV && !import.meta.env.SSR
+    ? simulation.observeWorldLifecycle({
+        beforeDispose(world) {
+          if (activeDevtoolsWorld === world) {
+            activeDevtoolsWorld = undefined;
+            devtoolsConnection?.dispose();
+            devtoolsConnection = undefined;
+          }
+        },
+        ready(world) {
+          activeDevtoolsWorld = world;
+          void attachDevtoolsToWorld(world);
+        },
+      })
+    : undefined;
 const renderer = new PixiCubeRenderer();
 const fpsLabel = root.querySelector<HTMLElement>('#fps-value');
 const ecsLabel = root.querySelector<HTMLElement>('#ecs-value');
@@ -164,14 +174,14 @@ void renderer
     console.error(error);
   });
 
-let isTornDown = false;
 const teardown = (): void => {
   if (isTornDown) return;
   isTornDown = true;
   cancelAnimationFrame(animationFrame);
-  simulation.dispose();
   stopObservingWorld?.();
-  devtools?.dispose();
+  devtoolsConnection?.dispose();
+  devtoolsConnection = undefined;
+  simulation.dispose();
   renderer.destroy();
 };
 
