@@ -233,8 +233,11 @@ importers:
   .:
     dependencies:
       '@forge-ecs/core':
-        specifier: 0.4.1
-        version: 0.4.1
+        specifier: 0.5.2
+        version: 0.5.2
+      '@forge-ecs/devtools':
+        specifier: 0.1.1
+        version: 0.1.1(@forge-ecs/core@0.5.2)
       '@pixi/3d':
         specifier: 0.2.1
         version: 0.2.1(pixi.js@8.24.0)
@@ -346,12 +349,21 @@ packages:
       }
     engines: { node: ^20.19.0 || ^22.13.0 || >=24 }
 
-  '@forge-ecs/core@0.4.1':
+  '@forge-ecs/core@0.5.2':
     resolution:
       {
-        integrity: sha512-Rs2T0C6AICq8EFakFYLpL2ixgvRRHPvuCHmEs1nCj7gyRkJtwmc/S3LxRzO7JKkw1JyB0PZbPVQoHLMUsiCxFQ==,
+        integrity: sha512-+ykDBdx6mS7jRdBp7rgGpuuoMn+wG+GUW+PZqw/sfwZWP+IHnYqEUqFnigrC8g8z5/En7ejnaJseNK42SMsa7Q==,
       }
     engines: { node: '>=22' }
+
+  '@forge-ecs/devtools@0.1.1':
+    resolution:
+      {
+        integrity: sha512-wNge3d27JTTLuR1l1sw19xFO2j8wMlwGcZ1HUdHfiendaCYo38dLMIYl/fEHpy0dWG8gh62nDxttGeFsK4lBGA==,
+      }
+    engines: { node: '>=22' }
+    peerDependencies:
+      '@forge-ecs/core': '>=0.5.0 <1.0.0'
 
   '@humanfs/core@0.19.2':
     resolution:
@@ -1934,7 +1946,11 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@forge-ecs/core@0.4.1': {}
+  '@forge-ecs/core@0.5.2': {}
+
+  '@forge-ecs/devtools@0.1.1(@forge-ecs/core@0.5.2)':
+    dependencies:
+      '@forge-ecs/core': 0.5.2
 
   '@humanfs/core@0.19.2':
     dependencies:

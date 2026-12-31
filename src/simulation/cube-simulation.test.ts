@@ -53,6 +53,31 @@ describe('CubeSimulation', () => {
     expect(simulation.renderData).toHaveLength(0);
   });
 
+  it('detaches observers before replacing the actual world and attaches the ready world', () => {
+    const simulation = new CubeSimulation(2, 5);
+    const initialWorld = simulation.actualWorld;
+    const lifecycle: string[] = [];
+
+    const stopObserving = simulation.observeWorldLifecycle({
+      beforeDispose(world) {
+        expect(world).toBe(simulation.actualWorld);
+        lifecycle.push(world === initialWorld ? 'dispose-initial' : 'dispose-replacement');
+      },
+      ready(world) {
+        expect(world).toBe(simulation.actualWorld);
+        lifecycle.push(world === initialWorld ? 'ready-initial' : 'ready-replacement');
+      },
+    });
+
+    simulation.reset();
+    expect(simulation.actualWorld).not.toBe(initialWorld);
+    expect(lifecycle).toEqual(['ready-initial', 'dispose-initial', 'ready-replacement']);
+
+    stopObserving();
+    simulation.dispose();
+    expect(lifecycle).toHaveLength(3);
+  });
+
   it('rejects invalid counts, seeds, deltas, and speeds', () => {
     expect(() => new CubeSimulation(-1)).toThrow(RangeError);
     expect(() => new CubeSimulation(1.5)).toThrow(RangeError);

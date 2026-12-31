@@ -1,5 +1,6 @@
 minimumReleaseAgeExclude:
-  - '@forge-ecs/core@0.4.1'
+  - '@forge-ecs/core@0.5.2'
+  - '@forge-ecs/devtools@0.1.1'
   - '@isaacs/nonrecursive-glob-match@1.1.14'
   - '@typescript-eslint/*@8.79.0'
   - 'minimatch@11.0.30'

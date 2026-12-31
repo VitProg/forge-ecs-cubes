@@ -1,7 +1,7 @@
 import { all, createWorld, F32, I32, numericComponent } from '@forge-ecs/core';
 
-const Position = numericComponent({ x: F32, y: F32, z: F32 });
-const Rotation = numericComponent({ x: F32, y: F32, z: F32 });
+export const CubePosition = numericComponent({ x: F32, y: F32, z: F32 });
+export const CubeRotation = numericComponent({ x: F32, y: F32, z: F32 });
 const Spin = numericComponent({ x: F32, y: F32, z: F32 });
 const Phase = numericComponent({ value: F32 });
 const Color = numericComponent({ index: I32 });
@@ -11,6 +11,14 @@ export const MAX_STEP_SECONDS = 0.05;
 const GRID_SPACING = 1.35;
 const FULL_TURN = Math.PI * 2;
 
+const Position = CubePosition;
+const Rotation = CubeRotation;
+
+export interface CubeWorldLifecycle {
+  beforeDispose(world: ReturnType<typeof createWorld>): void;
+  ready(world: ReturnType<typeof createWorld>): void;
+}
+
 /** Owns deterministic cube state in Forge ECS and exposes a packed renderer snapshot. */
 export class CubeSimulation {
   private world = createWorld();
@@ -19,6 +27,7 @@ export class CubeSimulation {
   private randomState = 0;
   private currentCount: number;
   private packedTransforms: Float32Array;
+  private worldLifecycle: CubeWorldLifecycle | undefined;
 
   /** CPU time spent in the most recent ECS simulation step, in milliseconds. */
   lastStepCpuMs = 0;
@@ -41,6 +50,20 @@ export class CubeSimulation {
   /** Packed xyz position, xyz Euler rotation in radians, and palette index per cube. */
   get renderData(): Float32Array {
     return this.packedTransforms;
+  }
+
+  /** Возвращает текущий рабочий мир Forge ECS для подключаемых инструментов. */
+  get actualWorld(): ReturnType<typeof createWorld> {
+    return this.world;
+  }
+
+  /** Подписывает инструменты на готовность мира и его замену. */
+  observeWorldLifecycle(observer: CubeWorldLifecycle): () => void {
+    this.worldLifecycle = observer;
+    observer.ready(this.world);
+    return () => {
+      if (this.worldLifecycle === observer) this.worldLifecycle = undefined;
+    };
   }
 
   /** Advances the simulation, clamping unusually large frame deltas to 50 ms. */
@@ -108,6 +131,8 @@ export class CubeSimulation {
 
   /** Releases ECS-owned storage and invalidates the current render snapshot. */
   dispose(): void {
+    this.worldLifecycle?.beforeDispose(this.world);
+    this.worldLifecycle = undefined;
     this.world.dispose();
     this.packedTransforms = new Float32Array(0);
     this.currentCount = 0;
@@ -148,6 +173,7 @@ export class CubeSimulation {
   /** Disposes old ECS storage before rebuilding components and deterministic entities. */
   private replaceWorld(count: number, seed: number): void {
     const countChanged = count !== this.currentCount;
+    this.worldLifecycle?.beforeDispose(this.world);
     this.world.dispose();
     this.world = createWorld();
     this.currentCount = count;
@@ -161,6 +187,7 @@ export class CubeSimulation {
     }
 
     this.populateWorld();
+    this.worldLifecycle?.ready(this.world);
   }
 
   /** Creates a centered 3D lattice and writes its initial packed renderer records. */

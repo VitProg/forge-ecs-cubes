@@ -3,7 +3,8 @@ import '@pixi/3d';
 
 import { createAppShell } from './ui/createAppShell';
 import { PixiCubeRenderer } from './render/PixiCubeRenderer';
-import { CubeSimulation } from './simulation/cube-simulation';
+import { CubePosition, CubeRotation, CubeSimulation } from './simulation/cube-simulation';
+import { attachDevtools } from '@forge-ecs/devtools';
 
 const DEFAULT_COUNT = 1000;
 const DEFAULT_SEED = 23;
@@ -17,6 +18,30 @@ if (!root) {
 const embedded = new URLSearchParams(window.location.search).get('embed') === '1';
 const shell = createAppShell(root, { embedded });
 const simulation = new CubeSimulation(DEFAULT_COUNT, DEFAULT_SEED);
+const devtools = typeof window === 'undefined' ? undefined : attachDevtools({ enabled: true });
+let attachedWorld: { worldId: string; dispose(): void } | undefined;
+const stopObservingWorld = devtools
+  ? simulation.observeWorldLifecycle({
+      beforeDispose(world) {
+        const registration = attachedWorld;
+        if (registration && devtools.worldId(world) === registration.worldId) {
+          registration.dispose();
+          attachedWorld = undefined;
+        }
+      },
+      ready(world) {
+        attachedWorld = devtools.addWorld({
+          world,
+          label: 'Cubes',
+          descriptors: [
+            { id: 'position', label: 'Position', definition: CubePosition },
+            { id: 'rotation', label: 'Rotation', definition: CubeRotation },
+          ],
+          observeCore: true,
+        });
+      },
+    })
+  : undefined;
 const renderer = new PixiCubeRenderer();
 const fpsLabel = root.querySelector<HTMLElement>('#fps-value');
 const ecsLabel = root.querySelector<HTMLElement>('#ecs-value');
@@ -139,12 +164,18 @@ void renderer
     console.error(error);
   });
 
-window.addEventListener(
-  'pagehide',
-  () => {
-    cancelAnimationFrame(animationFrame);
-    simulation.dispose();
-    renderer.destroy();
-  },
-  { once: true },
-);
+let isTornDown = false;
+const teardown = (): void => {
+  if (isTornDown) return;
+  isTornDown = true;
+  cancelAnimationFrame(animationFrame);
+  simulation.dispose();
+  stopObservingWorld?.();
+  devtools?.dispose();
+  renderer.destroy();
+};
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', teardown, { once: true });
+  import.meta.hot?.dispose(teardown);
+}
