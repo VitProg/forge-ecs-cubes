@@ -15,7 +15,7 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm dev
 ```
 
-Open the local address printed by Vite. Drag the scene to orbit and use the controls to pause, reset, change rotation speed, and switch between 1,000 and 10,000 cubes.
+Open the local address printed by Vite. Drag the scene to orbit and use the controls to pause, reset, change rotation speed, and choose 1,000, 10,000, or 100,000 cubes.
 
 ## Timings
 
@@ -26,7 +26,7 @@ Open the local address printed by Vite. Drag the scene to orbit and use the cont
 
 ## Rendering
 
-PixiJS 3D is an open-beta dependency. The app requests WebGPU and relies on PixiJS's WebGL2 fallback when WebGPU is unavailable. The live backend label reports which renderer actually started. A fixed 10,000-slot batch avoids replacing GPU batch buffers when the visible cube count changes.
+PixiJS 3D is an open-beta dependency. The app requests WebGPU and relies on PixiJS's WebGL2 fallback when WebGPU is unavailable. The live backend label reports which renderer actually started. The GPU batch starts with 10,000 slots and grows on demand up to 100,000. Lowering the visible count reuses the allocated buffers.
 
 ## Dependencies
 

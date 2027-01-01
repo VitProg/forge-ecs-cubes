@@ -1,3 +1,5 @@
+import { MAX_CUBE_COUNT } from '../config';
+
 export interface AppShell {
   viewport: HTMLElement;
   backendLabel: HTMLElement;
@@ -40,9 +42,9 @@ export function createAppShell(root: HTMLElement, options: AppShellOptions = {})
             <div class="panel-heading"><div><span class="eyebrow">SCENE CONTROL</span><h2>Simulation</h2></div><span class="panel-number">A</span></div>
             <div class="control-block">
               <div class="control-label"><span>Cube count</span><span class="control-value" id="count-value">1,000</span></div>
-              <div class="count-options"><button class="count-option active" data-count="1000" type="button">1,000</button><button class="count-option" data-count="10000" type="button">10,000</button></div>
-              <input class="range-input" id="count-input" type="range" min="1000" max="10000" step="1000" value="1000" aria-label="Cube count" />
-              <div class="range-ends"><span>1,000</span><span>10,000</span></div>
+              <div class="count-options"><button class="count-option active" data-count="1000" type="button">1,000</button><button class="count-option" data-count="10000" type="button">10,000</button><button class="count-option" data-count="${MAX_CUBE_COUNT}" type="button">100,000</button></div>
+              <input class="range-input" id="count-input" type="range" min="1000" max="${MAX_CUBE_COUNT}" step="1000" value="1000" aria-label="Cube count" />
+              <div class="range-ends"><span>1,000</span><span>100,000</span></div>
             </div>
             <div class="control-block speed-block">
               <div class="control-label"><label for="speed-input">Rotation speed</label><span class="control-value" id="speed-value">1.0×</span></div>

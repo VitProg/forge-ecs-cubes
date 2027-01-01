@@ -9,7 +9,7 @@ import {
 import { OrbitCamera } from '@pixi/3d/extras';
 import { Application } from 'pixi.js';
 
-const MAX_CUBE_COUNT = 10_000;
+import { MAX_CUBE_COUNT } from '../config';
 
 const CUBE_PALETTE = [
   0x78d9a8, 0xd7bd76, 0x69b9b1, 0x8db7d2, 0x9b9ad8, 0xd28f78, 0xa2c879, 0xb8a2cd,
@@ -73,7 +73,7 @@ export class PixiCubeRenderer {
       autoUpdate: false,
       enablePan: false,
       minDistance: 4,
-      maxDistance: 80,
+      maxDistance: 200,
     });
 
     const rendererName = this.app.renderer.name.toLowerCase();
@@ -89,8 +89,13 @@ export class PixiCubeRenderer {
   public updateTransforms(snapshot: Float32Array, count: number): number {
     const startedAt = performance.now();
 
-    if (!this.batch) {
+    if (!this.batch || count > this.batch.size) {
+      const previous = this.batch;
       this.createBatch(snapshot, count);
+      if (previous) {
+        this.view.root.removeChild(previous);
+        previous.destroy({ geometry: false, material: false });
+      }
       return performance.now() - startedAt;
     }
 
@@ -155,10 +160,11 @@ export class PixiCubeRenderer {
   }
 
   private createBatch(snapshot: Float32Array, count: number): void {
-    const batch = new BatchedMesh3D({ size: MAX_CUBE_COUNT, label: 'ForgeECS cube transforms' });
+    const capacity = Math.min(MAX_CUBE_COUNT, Math.max(10_000, count));
+    const batch = new BatchedMesh3D({ size: capacity, label: 'ForgeECS cube transforms' });
     this.batch = batch;
 
-    for (let index = 0; index < MAX_CUBE_COUNT; index += 1) {
+    for (let index = 0; index < capacity; index += 1) {
       const paletteIndex = index % this.materials.length;
       batch.setGeometryAt(index, this.geometry);
       batch.setMaterialAt(index, this.materials[paletteIndex]!);
