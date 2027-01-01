@@ -32,6 +32,17 @@ PixiJS 3D is an open-beta dependency. The app requests WebGPU and relies on Pixi
 
 The ForgeECS core is installed from its published npm package. PixiJS 3D and PixiJS versions are pinned in `package.json` and `pnpm-lock.yaml`. `pnpm-workspace.yaml` retains pnpm's 24-hour minimum release age and narrowly exempts the exact freshly verified npm versions used by this demo.
 
+## ForgeECS DevTools
+
+The public demo enables ForgeECS DevTools, including the Pixi **Scene** inspector.
+Choose **Cubes · Pixi 3D instances** to browse the batch and its individual cube
+slots, inspect their rendered transforms, pick a cube on the canvas, or navigate
+between an instance and its ECS entity. Resetting or resizing the simulation
+replaces the world and invalidates the previous inspection targets.
+
+The inspector reads the existing matrix buffer on demand. It does not replace
+the rendering loop or own the batch, geometry or materials.
+
 ## Checks
 
 ```sh

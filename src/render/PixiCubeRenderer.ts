@@ -19,6 +19,16 @@ export interface RendererStatus {
   backend: 'WebGPU' | 'WebGL2' | 'Unknown';
 }
 
+/** Public rendering references read on demand by the optional inspector. */
+export interface CubeInspectionSource {
+  readonly root: View3D['root'];
+  readonly view?: View3D;
+  readonly renderer?: Application['renderer'];
+  readonly batch: BatchedMesh3D;
+  readonly geometry: CubeGeometry;
+  visibleCount(): number;
+}
+
 export class PixiCubeRenderer {
   private readonly app = new Application();
   private readonly view = new View3D({
@@ -112,6 +122,19 @@ export class PixiCubeRenderer {
 
   public resetCamera(): void {
     this.orbit?.reset();
+  }
+
+  /** Exposes the existing batch without adding work to the rendering loop. */
+  public inspectionSource(): CubeInspectionSource | undefined {
+    if (!this.initialized || !this.batch) return undefined;
+    return {
+      root: this.view.root,
+      view: this.view,
+      renderer: this.app.renderer,
+      batch: this.batch,
+      geometry: this.geometry,
+      visibleCount: () => this.visibleCount,
+    };
   }
 
   public destroy(): void {
