@@ -44,6 +44,7 @@ export class PixiCubeRenderer {
   );
   private orbit: OrbitCamera | null = null;
   private batch: BatchedMesh3D | null = null;
+  private readonly retiredBatches: BatchedMesh3D[] = [];
   private visibleCount = 0;
   private initialized = false;
   private destroyed = false;
@@ -94,7 +95,7 @@ export class PixiCubeRenderer {
       this.createBatch(snapshot, count);
       if (previous) {
         this.view.root.removeChild(previous);
-        previous.destroy({ geometry: false, material: false });
+        this.retiredBatches.push(previous);
       }
       return performance.now() - startedAt;
     }
@@ -123,6 +124,10 @@ export class PixiCubeRenderer {
   public renderFrame(): number {
     const startedAt = performance.now();
     this.app.render();
+    if (this.retiredBatches.length > 0) {
+      for (const batch of this.retiredBatches) batch.destroy({ geometry: false, material: false });
+      this.retiredBatches.length = 0;
+    }
     return performance.now() - startedAt;
   }
 
@@ -148,14 +153,14 @@ export class PixiCubeRenderer {
     this.destroyed = true;
 
     this.orbit?.destroy();
-    this.batch?.destroy();
-    for (const material of this.materials) {
-      material.destroy();
-    }
-
-    this.geometry.destroy();
+    const batches = this.batch ? [this.batch, ...this.retiredBatches] : [...this.retiredBatches];
+    for (const batch of batches) batch.removeFromParent();
     if (this.initialized) this.app.destroy(true, { children: true });
     else this.view.destroy({ children: true });
+    for (const batch of batches) batch.destroy({ geometry: false, material: false });
+    this.retiredBatches.length = 0;
+    for (const material of this.materials) material.destroy();
+    this.geometry.destroy();
     this.initialized = false;
   }
 
