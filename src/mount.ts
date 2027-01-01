@@ -1,3 +1,4 @@
+import { isObjectShape } from './render/object-geometry';
 import './styles/app.css';
 import '@pixi/3d';
 import type { World } from '@forge-ecs/core';
@@ -60,6 +61,7 @@ export function mountDemo(host: HTMLElement, options: { embedded?: boolean } = {
   const renderLabel = root.querySelector<HTMLElement>('#render-value');
   const cubeCountLabel = root.querySelector<HTMLElement>('#cube-count');
   const countValueLabel = root.querySelector<HTMLElement>('#count-value');
+  const shapeSelect = root.querySelector<HTMLSelectElement>('#shape-select');
   const countInput = root.querySelector<HTMLInputElement>('#count-input');
   const spacingInput = root.querySelector<HTMLInputElement>('#spacing-input');
   const sizeInput = root.querySelector<HTMLInputElement>('#size-input');
@@ -75,6 +77,7 @@ export function mountDemo(host: HTMLElement, options: { embedded?: boolean } = {
     !renderLabel ||
     !cubeCountLabel ||
     !countValueLabel ||
+    !shapeSelect ||
     !countInput ||
     !spacingInput ||
     !sizeInput ||
@@ -112,6 +115,7 @@ export function mountDemo(host: HTMLElement, options: { embedded?: boolean } = {
       shell.backendLabel.title =
         backend === 'WebGL2' ? 'WebGPU is unavailable, so PixiJS selected WebGL2.' : '';
       shell.viewport.dataset.backend = backend.toLowerCase();
+      if (isObjectShape(shapeSelect.value)) renderer.setShape(shapeSelect.value);
       simulation.setSpacing(Number(spacingInput.value));
       renderer.setCubeSize(Number(sizeInput.value));
       spacingValue.textContent = Number(spacingInput.value).toFixed(2);
@@ -172,6 +176,13 @@ export function mountDemo(host: HTMLElement, options: { embedded?: boolean } = {
         });
       });
 
+      shapeSelect.addEventListener(
+        'change',
+        () => {
+          if (isObjectShape(shapeSelect.value)) renderer.setShape(shapeSelect.value);
+        },
+        { signal: listeners.signal },
+      );
       countInput.addEventListener('change', () => updateCount(Number(countInput.value)), {
         signal: listeners.signal,
       });

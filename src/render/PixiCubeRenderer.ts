@@ -1,11 +1,6 @@
-import {
-  BatchedMesh3D,
-  CubeGeometry,
-  DirectionalLight,
-  Material3D,
-  RenderPassBit,
-  View3D,
-} from '@pixi/3d';
+import type { Geometry3D } from '@pixi/3d';
+import { createObjectGeometry, isObjectShape, type ObjectShape } from './object-geometry';
+import { BatchedMesh3D, DirectionalLight, Material3D, RenderPassBit, View3D } from '@pixi/3d';
 import { OrbitCamera } from '@pixi/3d/extras';
 import { Application } from 'pixi.js';
 
@@ -25,7 +20,7 @@ export interface CubeInspectionSource {
   readonly view?: View3D;
   readonly renderer?: Application['renderer'];
   readonly batch: BatchedMesh3D;
-  readonly geometry: CubeGeometry;
+  readonly geometry: Geometry3D;
   visibleCount(): number;
 }
 
@@ -38,7 +33,12 @@ export class PixiCubeRenderer {
       groundColor: 0x22302a,
     },
   });
-  private readonly geometry = new CubeGeometry();
+  private readonly geometries: Partial<Record<ObjectShape, Geometry3D>> = {};
+  private shape: ObjectShape = 'cube';
+
+  private get geometry(): Geometry3D {
+    return (this.geometries[this.shape] ??= createObjectGeometry(this.shape));
+  }
   private readonly materials = CUBE_PALETTE.map(
     (baseColor) => new Material3D({ baseColor, roughness: 0.58 }),
   );
@@ -123,6 +123,18 @@ export class PixiCubeRenderer {
     return performance.now() - startedAt;
   }
 
+  /** Reuses the world, materials and matrices while replacing the shared primitive. */
+  public setShape(shape: ObjectShape): void {
+    if (!isObjectShape(shape)) throw new RangeError('Unsupported object shape');
+    if (shape === this.shape) return;
+    this.shape = shape;
+    if (!this.batch) return;
+    const geometry = this.geometry;
+    for (let index = 0; index < this.batch.size; index += 1) {
+      this.batch.setGeometryAt(index, geometry);
+    }
+  }
+
   /** Sets uniform cube size for the next transform upload. */
   public setCubeSize(size: number): void {
     if (!Number.isFinite(size) || size <= 0)
@@ -151,12 +163,15 @@ export class PixiCubeRenderer {
   /** Exposes the existing batch without adding work to the rendering loop. */
   public inspectionSource(): CubeInspectionSource | undefined {
     if (!this.initialized || !this.batch) return undefined;
+    const readGeometry = () => this.geometry;
     return {
       root: this.view.root,
       view: this.view,
       renderer: this.app.renderer,
       batch: this.batch,
-      geometry: this.geometry,
+      get geometry() {
+        return readGeometry();
+      },
       visibleCount: () => this.visibleCount,
     };
   }
@@ -174,7 +189,7 @@ export class PixiCubeRenderer {
     for (const batch of batches) batch.destroy({ geometry: false, material: false });
     this.retiredBatches.length = 0;
     for (const material of this.materials) material.destroy();
-    this.geometry.destroy();
+    for (const geometry of Object.values(this.geometries)) geometry?.destroy();
     this.initialized = false;
   }
 
@@ -183,9 +198,10 @@ export class PixiCubeRenderer {
     const batch = new BatchedMesh3D({ size: capacity, label: 'ForgeECS cube transforms' });
     this.batch = batch;
 
+    const geometry = this.geometry;
     for (let index = 0; index < capacity; index += 1) {
       const paletteIndex = index % this.materials.length;
-      batch.setGeometryAt(index, this.geometry);
+      batch.setGeometryAt(index, geometry);
       batch.setMaterialAt(index, this.materials[paletteIndex]!);
       batch.setPassesAt(index, RenderPassBit.OPAQUE);
       if (index >= count) {

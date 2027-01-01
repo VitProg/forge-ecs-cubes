@@ -41,19 +41,27 @@ export function createAppShell(root: HTMLElement, options: AppShellOptions = {})
           <aside class="control-panel">
             <div class="panel-heading"><div><span class="eyebrow">SCENE CONTROL</span><h2>Simulation</h2></div><span class="panel-number">A</span></div>
             <div class="control-block">
-              <div class="control-label"><span>Cube count</span><span class="control-value" id="count-value">1,000</span></div>
-              <div class="count-options"><button class="count-option active" data-count="1000" type="button">1,000</button><button class="count-option" data-count="10000" type="button">10,000</button><button class="count-option" data-count="${MAX_CUBE_COUNT}" type="button">100,000</button></div>
-              <input class="range-input" id="count-input" type="range" min="1000" max="${MAX_CUBE_COUNT}" step="1000" value="1000" aria-label="Cube count" />
-              <div class="range-ends"><span>1,000</span><span>100,000</span></div>
+              <label class="control-label" for="shape-select">Object shape</label>
+              <select id="shape-select" class="shape-select" aria-label="Object shape">
+                <option value="cube">Cube</option>
+                <option value="sphere">Sphere</option>
+                <option value="knot">Torus knot</option>
+              </select>
             </div>
             <div class="control-block">
-              <div class="control-label"><label for="spacing-input">Cube spacing</label><span class="control-value" id="spacing-value">${DEFAULT_CUBE_SPACING.toFixed(2)}</span></div>
-              <input class="range-input" id="spacing-input" type="range" min="0.5" max="4" step="0.05" value="${DEFAULT_CUBE_SPACING}" aria-label="Cube spacing" />
+              <div class="control-label"><span>Object count</span><span class="control-value" id="count-value">1,000</span></div>
+              <div class="count-options"><button class="count-option active" data-count="1000" type="button">1,000</button><button class="count-option" data-count="10000" type="button">10,000</button><button class="count-option" data-count="100000" type="button">100,000</button><button class="count-option" data-count="${MAX_CUBE_COUNT}" type="button">500,000</button></div>
+              <input class="range-input" id="count-input" type="range" min="1000" max="${MAX_CUBE_COUNT}" step="1000" value="1000" aria-label="Object count" />
+              <div class="range-ends"><span>1,000</span><span>${MAX_CUBE_COUNT.toLocaleString('en-US')}</span></div>
+            </div>
+            <div class="control-block">
+              <div class="control-label"><label for="spacing-input">Object spacing</label><span class="control-value" id="spacing-value">${DEFAULT_CUBE_SPACING.toFixed(2)}</span></div>
+              <input class="range-input" id="spacing-input" type="range" min="0.5" max="4" step="0.05" value="${DEFAULT_CUBE_SPACING}" aria-label="Object spacing" />
               <div class="range-ends"><span>Close</span><span>Far apart</span></div>
             </div>
             <div class="control-block">
-              <div class="control-label"><label for="size-input">Cube size</label><span class="control-value" id="size-value">${DEFAULT_CUBE_SIZE.toFixed(2)}×</span></div>
-              <input class="range-input" id="size-input" type="range" min="0.2" max="2" step="0.05" value="${DEFAULT_CUBE_SIZE}" aria-label="Cube size" />
+              <div class="control-label"><label for="size-input">Object size</label><span class="control-value" id="size-value">${DEFAULT_CUBE_SIZE.toFixed(2)}×</span></div>
+              <input class="range-input" id="size-input" type="range" min="0.2" max="2" step="0.05" value="${DEFAULT_CUBE_SIZE}" aria-label="Object size" />
               <div class="range-ends"><span>Small</span><span>Large</span></div>
             </div>
             <div class="control-block speed-block">
