@@ -5,3 +5,8 @@ coverage/
 .idea/
 *.log
 .DS_Store
+
+# Private development notes belong only in the projects __local directory.
+/__local/
+/plans/
+/TASKS.md
