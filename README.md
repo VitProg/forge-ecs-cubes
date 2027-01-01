@@ -32,8 +32,6 @@ PixiJS 3D is an open-beta dependency. The app requests WebGPU and relies on Pixi
 
 The ForgeECS core is installed from its published npm package. PixiJS 3D and PixiJS versions are pinned in `package.json` and `pnpm-lock.yaml`. `pnpm-workspace.yaml` retains pnpm's 24-hour minimum release age and narrowly exempts the exact freshly verified npm versions used by this demo.
 
-## Checks
-
 ## ForgeECS DevTools
 
 The public demo enables ForgeECS DevTools, including the Pixi **Scene** inspector.
