@@ -34,6 +34,19 @@ The ForgeECS core is installed from its published npm package. PixiJS 3D and Pix
 
 ## Checks
 
+## ForgeECS DevTools
+
+The public demo enables ForgeECS DevTools, including the Pixi **Scene** inspector.
+Choose **Cubes · Pixi 3D instances** to browse the batch and its individual cube
+slots, inspect their rendered transforms, pick a cube on the canvas, or navigate
+between an instance and its ECS entity. Resetting or resizing the simulation
+replaces the world and invalidates the previous inspection targets.
+
+The inspector reads the existing matrix buffer on demand. It does not replace
+the rendering loop or own the batch, geometry or materials.
+
+## Checks
+
 ```sh
 corepack pnpm typecheck
 corepack pnpm test

@@ -25,12 +25,9 @@ let devtoolsConnection: DevtoolsConnection | undefined;
 
 const attachDevtoolsToWorld = async (world: World): Promise<void> => {
   try {
-    const { attachDevtools } = await import('@forge-ecs/devtools');
+    const { attachCubeDevtools } = await import('./debug/pixi-devtools');
     if (isTornDown || activeDevtoolsWorld !== world || simulation.actualWorld !== world) return;
-    devtoolsConnection = attachDevtools(world, {
-      label: 'Cubes',
-      observeCore: true,
-    });
+    devtoolsConnection = attachCubeDevtools(world, renderer);
   } catch (error) {
     console.error('Could not attach ForgeECS DevTools to the Cubes world.', error);
   }
