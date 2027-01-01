@@ -46,6 +46,7 @@ export class PixiCubeRenderer {
   private batch: BatchedMesh3D | null = null;
   private visibleCount = 0;
   private initialized = false;
+  private destroyed = false;
 
   public async initialize(host: HTMLElement): Promise<RendererStatus> {
     await this.app.init({
@@ -138,9 +139,8 @@ export class PixiCubeRenderer {
   }
 
   public destroy(): void {
-    if (!this.initialized) {
-      return;
-    }
+    if (this.destroyed) return;
+    this.destroyed = true;
 
     this.orbit?.destroy();
     this.batch?.destroy();
@@ -149,7 +149,8 @@ export class PixiCubeRenderer {
     }
 
     this.geometry.destroy();
-    this.app.destroy(true, { children: true });
+    if (this.initialized) this.app.destroy(true, { children: true });
+    else this.view.destroy({ children: true });
     this.initialized = false;
   }
 

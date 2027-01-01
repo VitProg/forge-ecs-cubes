@@ -15,7 +15,7 @@ export function createAppShell(root: HTMLElement, options: AppShellOptions = {})
     <div class="app-frame${options.embedded ? ' app-frame--embedded' : ''}">
       <header class="topbar">
         <a class="brand" href="#" aria-label="ForgeECS home">
-          <img class="brand-logo" src="./brand/logo.svg" alt="" />
+          ${options.embedded ? '' : '<img class="brand-logo" src="./brand/logo.svg" alt="" />'}
           <span class="brand-name">Forge<span>ECS</span></span>
         </a>
         <div class="topbar-meta"><span class="eyebrow">WEBGPU · WEBGL2</span><span class="topbar-rule"></span><span class="meta-copy">CPU simulation / GPU render</span></div>

@@ -10,3 +10,4 @@ coverage/
 /__local/
 /plans/
 /TASKS.md
+/dist-native/

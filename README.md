@@ -66,3 +66,27 @@ The Vite build uses relative asset URLs so it works both on the GitHub Pages pro
 ## License
 
 This demo is MIT licensed. Its brand mark is copied from the MIT-licensed ForgeECS project.
+
+## Native website integration
+
+The standalone application and the documentation website share one scene lifecycle.
+Build the browser module with:
+
+```sh
+corepack pnpm build:native
+```
+
+Serve all of `dist-native/` together (including `chunks/`). Load `scene.css`,
+then dynamically import `scene.js` in the browser and call:
+
+```ts
+const scene = mountDemo(hostElement, { embedded: true });
+await scene.ready;
+// Call on route exit, even if ready is still pending:
+scene.dispose();
+```
+
+Disposal releases the world, DevTools connection, event listeners, animation loop
+and renderer. The host element belongs to the caller; only the scene's child is removed.
+The embedded layout hides the standalone header and footer. Styles are scoped to
+`.forge-cubes-demo` so they do not restyle the surrounding website.

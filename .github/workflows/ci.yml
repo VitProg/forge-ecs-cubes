@@ -27,3 +27,5 @@ jobs:
         run: corepack pnpm test
       - name: Build and typecheck
         run: corepack pnpm build
+      - name: Build native scene module
+        run: corepack pnpm build:native
