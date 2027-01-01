@@ -1,5 +1,8 @@
 import { BatchedMesh3D, Container3D, CubeGeometry, Matrix4 } from '@pixi/3d';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { createPixi3DProvider } from '@forge-ecs/devtools-pixi/pixi-3d';
+
+vi.mock('@forge-ecs/devtools-pixi/pixi-3d', { spy: true });
 import { attachCubeDevtools, createCubeRendererProvider } from './pixi-devtools';
 import { CubeSimulation } from '../simulation/cube-simulation';
 import type { CubeInspectionSource } from '../render/PixiCubeRenderer';
@@ -38,6 +41,31 @@ function fixture() {
 }
 
 describe('Cubes Pixi inspection', () => {
+  it('wires a lazy slot outline without changing or owning gameplay resources', async () => {
+    const f = fixture();
+    createCubeRendererProvider(f.simulation.actualWorld, 'outline-test', f.source);
+    const context = vi.mocked(createPixi3DProvider).mock.calls.at(-1)![3];
+    expect(f.source.root.children).toHaveLength(1);
+    const controller = await context.createInspectionHighlight!();
+    const matrices = Array.from(f.source.batch.matrices.data);
+    let target: Parameters<typeof controller.update>[0] | undefined;
+    context.eachSlot(f.simulation.actualWorld, (_entity, lease) => {
+      target ??= { kind: 'slot', lease };
+    });
+    try {
+      expect(target).toBeDefined();
+      expect(controller.update(target!)).toBe(true);
+      expect(f.source.root.children.some((node) => node.label === 'DevTools outline')).toBe(true);
+      expect(Array.from(f.source.batch.matrices.data)).toEqual(matrices);
+      controller.clear();
+      expect(f.source.root.children).toHaveLength(1);
+      expect(f.source.batch.destroyed).toBe(false);
+    } finally {
+      controller.dispose();
+      f.dispose();
+    }
+  });
+
   it('links each rendered matrix slot to its real entity and invalidates hidden slots', () => {
     const f = fixture();
     const provider = createCubeRendererProvider(f.simulation.actualWorld, 'cubes-test', f.source);

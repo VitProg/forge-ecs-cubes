@@ -2,7 +2,11 @@ import { all, type Entity, type World } from '@forge-ecs/core';
 import { attachDevtools, type PixiDevtoolsConnection } from '@forge-ecs/devtools-pixi';
 import { createPixi3DProvider } from '@forge-ecs/devtools-pixi/pixi-3d';
 import type { RendererProvider } from '@forge-ecs/devtools';
-import type { Pixi3DBatchSlotLease, Pixi3DRenderContext } from '@forge-ecs/pixi-3d';
+import {
+  createPixi3DInspectionHighlight,
+  type Pixi3DBatchSlotLease,
+  type Pixi3DRenderContext,
+} from '@forge-ecs/pixi-3d';
 import { Matrix4 } from '@pixi/3d';
 import { CubePosition, CubeRotation } from '../simulation/cube-simulation';
 import type { CubeInspectionSource, PixiCubeRenderer } from '../render/PixiCubeRenderer';
@@ -53,6 +57,7 @@ export function createCubeRendererProvider(
   };
   const context: Pixi3DRenderContext = {
     kind: 'pixi-3d',
+    createInspectionHighlight: () => createPixi3DInspectionHighlight(source.root),
     parent: source.root,
     ...(source.view ? { view: source.view } : {}),
     ...(source.renderer ? { renderer: source.renderer } : {}),
