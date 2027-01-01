@@ -9,7 +9,7 @@ import {
 import { OrbitCamera } from '@pixi/3d/extras';
 import { Application } from 'pixi.js';
 
-import { MAX_CUBE_COUNT } from '../config';
+import { DEFAULT_CUBE_SIZE, MAX_CUBE_COUNT } from '../config';
 
 const CUBE_PALETTE = [
   0x78d9a8, 0xd7bd76, 0x69b9b1, 0x8db7d2, 0x9b9ad8, 0xd28f78, 0xa2c879, 0xb8a2cd,
@@ -42,9 +42,13 @@ export class PixiCubeRenderer {
   private readonly materials = CUBE_PALETTE.map(
     (baseColor) => new Material3D({ baseColor, roughness: 0.58 }),
   );
+  private readonly preventPageScroll = (event: WheelEvent): void => {
+    event.preventDefault();
+  };
   private orbit: OrbitCamera | null = null;
   private batch: BatchedMesh3D | null = null;
   private readonly retiredBatches: BatchedMesh3D[] = [];
+  private cubeSize = DEFAULT_CUBE_SIZE;
   private visibleCount = 0;
   private initialized = false;
   private destroyed = false;
@@ -60,6 +64,8 @@ export class PixiCubeRenderer {
 
     this.initialized = true;
     host.appendChild(this.app.canvas);
+    // Pixi forwards wheel events passively; cancel native scrolling only over this canvas.
+    this.app.canvas.addEventListener('wheel', this.preventPageScroll, { passive: false });
 
     const light = new DirectionalLight({ intensity: 3 });
     light.position.set(-5, 8, 6);
@@ -74,7 +80,7 @@ export class PixiCubeRenderer {
       autoUpdate: false,
       enablePan: false,
       minDistance: 4,
-      maxDistance: 200,
+      maxDistance: 500,
     });
 
     const rendererName = this.app.renderer.name.toLowerCase();
@@ -117,6 +123,13 @@ export class PixiCubeRenderer {
     return performance.now() - startedAt;
   }
 
+  /** Sets uniform cube size for the next transform upload. */
+  public setCubeSize(size: number): void {
+    if (!Number.isFinite(size) || size <= 0)
+      throw new RangeError('Cube size must be positive and finite');
+    this.cubeSize = size;
+  }
+
   public updateCamera(): void {
     this.orbit?.update();
   }
@@ -153,6 +166,7 @@ export class PixiCubeRenderer {
     this.destroyed = true;
 
     this.orbit?.destroy();
+    if (this.initialized) this.app.canvas.removeEventListener('wheel', this.preventPageScroll);
     const batches = this.batch ? [this.batch, ...this.retiredBatches] : [...this.retiredBatches];
     for (const batch of batches) batch.removeFromParent();
     if (this.initialized) this.app.destroy(true, { children: true });
@@ -209,17 +223,17 @@ export class PixiCubeRenderer {
       const sinZ = Math.sin(rotationZ);
       const cosZ = Math.cos(rotationZ);
 
-      data[target] = cosY * cosZ;
-      data[target + 1] = cosX * sinZ + sinX * sinY * cosZ;
-      data[target + 2] = sinX * sinZ - cosX * sinY * cosZ;
+      data[target] = cosY * cosZ * this.cubeSize;
+      data[target + 1] = (cosX * sinZ + sinX * sinY * cosZ) * this.cubeSize;
+      data[target + 2] = (sinX * sinZ - cosX * sinY * cosZ) * this.cubeSize;
       data[target + 3] = 0;
-      data[target + 4] = -cosY * sinZ;
-      data[target + 5] = cosX * cosZ - sinX * sinY * sinZ;
-      data[target + 6] = sinX * cosZ + cosX * sinY * sinZ;
+      data[target + 4] = -cosY * sinZ * this.cubeSize;
+      data[target + 5] = (cosX * cosZ - sinX * sinY * sinZ) * this.cubeSize;
+      data[target + 6] = (sinX * cosZ + cosX * sinY * sinZ) * this.cubeSize;
       data[target + 7] = 0;
-      data[target + 8] = sinY;
-      data[target + 9] = -sinX * cosY;
-      data[target + 10] = cosX * cosY;
+      data[target + 8] = sinY * this.cubeSize;
+      data[target + 9] = -sinX * cosY * this.cubeSize;
+      data[target + 10] = cosX * cosY * this.cubeSize;
       data[target + 11] = 0;
       data[target + 12] = x;
       data[target + 13] = y;

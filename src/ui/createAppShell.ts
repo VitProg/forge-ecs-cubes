@@ -1,4 +1,4 @@
-import { MAX_CUBE_COUNT } from '../config';
+import { DEFAULT_CUBE_SIZE, DEFAULT_CUBE_SPACING, MAX_CUBE_COUNT } from '../config';
 
 export interface AppShell {
   viewport: HTMLElement;
@@ -45,6 +45,16 @@ export function createAppShell(root: HTMLElement, options: AppShellOptions = {})
               <div class="count-options"><button class="count-option active" data-count="1000" type="button">1,000</button><button class="count-option" data-count="10000" type="button">10,000</button><button class="count-option" data-count="${MAX_CUBE_COUNT}" type="button">100,000</button></div>
               <input class="range-input" id="count-input" type="range" min="1000" max="${MAX_CUBE_COUNT}" step="1000" value="1000" aria-label="Cube count" />
               <div class="range-ends"><span>1,000</span><span>100,000</span></div>
+            </div>
+            <div class="control-block">
+              <div class="control-label"><label for="spacing-input">Cube spacing</label><span class="control-value" id="spacing-value">${DEFAULT_CUBE_SPACING.toFixed(2)}</span></div>
+              <input class="range-input" id="spacing-input" type="range" min="0.5" max="4" step="0.05" value="${DEFAULT_CUBE_SPACING}" aria-label="Cube spacing" />
+              <div class="range-ends"><span>Close</span><span>Far apart</span></div>
+            </div>
+            <div class="control-block">
+              <div class="control-label"><label for="size-input">Cube size</label><span class="control-value" id="size-value">${DEFAULT_CUBE_SIZE.toFixed(2)}×</span></div>
+              <input class="range-input" id="size-input" type="range" min="0.2" max="2" step="0.05" value="${DEFAULT_CUBE_SIZE}" aria-label="Cube size" />
+              <div class="range-ends"><span>Small</span><span>Large</span></div>
             </div>
             <div class="control-block speed-block">
               <div class="control-label"><label for="speed-input">Rotation speed</label><span class="control-value" id="speed-value">1.0×</span></div>

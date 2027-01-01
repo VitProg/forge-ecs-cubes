@@ -15,7 +15,7 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm dev
 ```
 
-Open the local address printed by Vite. Drag the scene to orbit and use the controls to pause, reset, change rotation speed, and choose 1,000, 10,000, or 100,000 cubes.
+Open the local address printed by Vite. Drag the scene to orbit and use the controls to pause, reset, change rotation speed, cube spacing and size, and choose 1,000, 10,000, or 100,000 cubes.
 
 ## Timings
 

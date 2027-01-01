@@ -61,6 +61,10 @@ export function mountDemo(host: HTMLElement, options: { embedded?: boolean } = {
   const cubeCountLabel = root.querySelector<HTMLElement>('#cube-count');
   const countValueLabel = root.querySelector<HTMLElement>('#count-value');
   const countInput = root.querySelector<HTMLInputElement>('#count-input');
+  const spacingInput = root.querySelector<HTMLInputElement>('#spacing-input');
+  const sizeInput = root.querySelector<HTMLInputElement>('#size-input');
+  const spacingValue = root.querySelector<HTMLElement>('#spacing-value');
+  const sizeValue = root.querySelector<HTMLElement>('#size-value');
   const speedInput = root.querySelector<HTMLInputElement>('#speed-input');
   const speedValueLabel = root.querySelector<HTMLElement>('#speed-value');
 
@@ -72,6 +76,10 @@ export function mountDemo(host: HTMLElement, options: { embedded?: boolean } = {
     !cubeCountLabel ||
     !countValueLabel ||
     !countInput ||
+    !spacingInput ||
+    !sizeInput ||
+    !spacingValue ||
+    !sizeValue ||
     !speedInput ||
     !speedValueLabel
   ) {
@@ -104,6 +112,10 @@ export function mountDemo(host: HTMLElement, options: { embedded?: boolean } = {
       shell.backendLabel.title =
         backend === 'WebGL2' ? 'WebGPU is unavailable, so PixiJS selected WebGL2.' : '';
       shell.viewport.dataset.backend = backend.toLowerCase();
+      simulation.setSpacing(Number(spacingInput.value));
+      renderer.setCubeSize(Number(sizeInput.value));
+      spacingValue.textContent = Number(spacingInput.value).toFixed(2);
+      sizeValue.textContent = Number(sizeInput.value).toFixed(2) + '×';
       renderer.updateTransforms(simulation.renderData, simulation.count);
 
       const frame = (timestamp: number): void => {
@@ -163,6 +175,26 @@ export function mountDemo(host: HTMLElement, options: { embedded?: boolean } = {
       countInput.addEventListener('change', () => updateCount(Number(countInput.value)), {
         signal: listeners.signal,
       });
+      spacingInput.addEventListener(
+        'input',
+        () => {
+          const spacing = Number(spacingInput.value);
+          simulation.setSpacing(spacing);
+          renderer.updateTransforms(simulation.renderData, simulation.count);
+          spacingValue.textContent = spacing.toFixed(2);
+        },
+        { signal: listeners.signal },
+      );
+      sizeInput.addEventListener(
+        'input',
+        () => {
+          const size = Number(sizeInput.value);
+          renderer.setCubeSize(size);
+          renderer.updateTransforms(simulation.renderData, simulation.count);
+          sizeValue.textContent = size.toFixed(2) + '×';
+        },
+        { signal: listeners.signal },
+      );
       speedInput.addEventListener(
         'input',
         () => {

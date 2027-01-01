@@ -1,3 +1,4 @@
+import { DEFAULT_CUBE_SPACING } from '../config';
 import { all, createWorld, F32, I32, numericComponent } from '@forge-ecs/core';
 
 export const CubePosition = numericComponent({ x: F32, y: F32, z: F32 });
@@ -8,7 +9,6 @@ const Color = numericComponent({ index: I32 });
 
 export const CUBE_RENDER_STRIDE = 7;
 export const MAX_STEP_SECONDS = 0.05;
-const GRID_SPACING = 1.35;
 const FULL_TURN = Math.PI * 2;
 
 const Position = CubePosition;
@@ -23,6 +23,7 @@ export interface CubeWorldLifecycle {
 export class CubeSimulation {
   private world = createWorld();
   private elapsedSeconds = 0;
+  private cubeSpacing = DEFAULT_CUBE_SPACING;
   private currentSeed: number;
   private randomState = 0;
   private currentCount: number;
@@ -117,6 +118,31 @@ export class CubeSimulation {
     this.lastStepCpuMs = performance.now() - startedAt;
   }
 
+  /** Changes lattice spacing without replacing the world, rotations or elapsed time. */
+  setSpacing(spacing: number): void {
+    if (!Number.isFinite(spacing) || spacing <= 0) {
+      throw new RangeError('Cube spacing must be a positive finite number');
+    }
+    if (spacing === this.cubeSpacing) return;
+    const ratio = spacing / this.cubeSpacing;
+    const output = this.packedTransforms;
+    this.world.query(all(Position)).forEachColumns((ids, positions) => {
+      for (const id of ids) {
+        const offset = id * CUBE_RENDER_STRIDE;
+        const x = positions.x[id]!;
+        const y = positions.y[id]!;
+        const z = positions.z[id]!;
+        positions.x[id] = x * ratio;
+        positions.y[id] = y * ratio;
+        positions.z[id] = z * ratio;
+        output[offset] = output[offset]! + positions.x[id]! - x;
+        output[offset + 1] = output[offset + 1]! + positions.y[id]! - y;
+        output[offset + 2] = output[offset + 2]! + positions.z[id]! - z;
+      }
+    });
+    this.cubeSpacing = spacing;
+  }
+
   /** Recreates the world and returns every cube to its deterministic initial state. */
   reset(count = this.currentCount, seed = this.currentSeed): void {
     this.validateCount(count);
@@ -201,13 +227,13 @@ export class CubeSimulation {
     this.world.initialize();
 
     const side = Math.ceil(Math.cbrt(this.currentCount));
-    const center = (side - 1) * GRID_SPACING * 0.5;
+    const center = (side - 1) * this.cubeSpacing * 0.5;
     this.randomState = this.currentSeed >>> 0;
 
     for (let index = 0; index < this.currentCount; index++) {
-      const x = (index % side) * GRID_SPACING - center;
-      const y = (Math.floor(index / side) % side) * GRID_SPACING - center;
-      const z = Math.floor(index / (side * side)) * GRID_SPACING - center;
+      const x = (index % side) * this.cubeSpacing - center;
+      const y = (Math.floor(index / side) % side) * this.cubeSpacing - center;
+      const z = Math.floor(index / (side * side)) * this.cubeSpacing - center;
       const randomA = this.nextRandom();
       const randomB = this.nextRandom();
       const randomC = this.nextRandom();
